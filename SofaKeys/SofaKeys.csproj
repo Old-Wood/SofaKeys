@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SofaKeys</RootNamespace>
+    <AssemblyName>SofaKeys</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\SofaKeys.ico</ApplicationIcon>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <!-- Three-part SemVer: Velopack and the release tags (v1.3.0) use it. The Store package version is set in Package.appxmanifest. -->
+    <Version>1.3.0</Version>
+    <!-- Program.Main runs Velopack before WPF starts. -->
+    <StartupObject>SofaKeys.Program</StartupObject>
+    <Company>J_Studio</Company>
+    <Product>Sofa Keyboard</Product>
+    <!-- Lets the project compile on non-Windows machines (CI, Linux). Harmless on Windows. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Installer and auto-updates for the GitHub build. Keep in step with the vpk version in .github/workflows/release.yml. -->
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Offline word pack for suggestions (built by C:\Dev\Swipe\notebooks\05 export pack.ipynb) and its credits -->
+    <Content Include="Assets\en.sofadict" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\NOTICE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Resource Include="Assets\SofaKeys.ico" />
+    <!-- IBM Plex Mono for the Retro themes (SIL Open Font License, see Assets\Fonts\IBM-Plex-OFL.txt) -->
+    <Resource Include="Assets\Fonts\IBMPlexMono-Medium.ttf" />
+    <Resource Include="Assets\Fonts\IBMPlexMono-SemiBold.ttf" />
+    <None Include="Assets\Fonts\IBM-Plex-OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

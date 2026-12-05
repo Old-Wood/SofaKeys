@@ -1,0 +1,752 @@
+<Window x:Class="SofaKeys.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sofa Keyboard settings"
+        Width="420" Height="700"
+        MinWidth="380" MinHeight="380"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        Background="{DynamicResource WindowBg}"
+        BorderBrush="{DynamicResource SwitchOff}"
+        BorderThickness="1"
+        FontFamily="{StaticResource UiFont}"
+        UseLayoutRounding="True">
+    <!-- Own title area with just a close X (no minimise or maximise). Edges still resize. -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="50" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <!-- Compact versions of the shared settings styles, so this window stays small next to the keyboard -->
+    <Window.Resources>
+        <Style x:Key="CHeader" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{DynamicResource SectionHeaderFont}" />
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{DynamicResource FgMuted}" />
+            <Setter Property="Margin" Value="4,12,0,5" />
+        </Style>
+        <Style x:Key="CGroup" TargetType="Border">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Background" Value="{DynamicResource LineBg}" />
+            <Setter Property="ClipToBounds" Value="True" />
+        </Style>
+        <Style x:Key="CRow" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource CardBg}" />
+            <Setter Property="Padding" Value="12,7" />
+            <Setter Property="Margin" Value="0,0,0,1" />
+            <Setter Property="MinHeight" Value="40" />
+        </Style>
+        <Style x:Key="CLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource Fg}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="CNote" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{DynamicResource FgMuted}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,1,0,0" />
+        </Style>
+        <Style x:Key="CSwitch" TargetType="ToggleButton">
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="10,0,0,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Grid>
+                            <Border x:Name="Track" CornerRadius="11" Background="{DynamicResource SwitchOff}" />
+                            <Ellipse x:Name="Knob" Width="16" Height="16" Fill="White" HorizontalAlignment="Left" Margin="3,0,0,0" />
+                            <Border x:Name="Focus" CornerRadius="13" BorderBrush="{DynamicResource Accent}" BorderThickness="2" Margin="-3" Visibility="Collapsed" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource Accent}" />
+                                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
+                                <Setter TargetName="Knob" Property="Margin" Value="0,0,3,0" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Focus" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CSeg" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource Fg}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="B" CornerRadius="6" Background="Transparent" Padding="8,3" Margin="1">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource Accent}" />
+                                <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                                <Setter TargetName="B" Property="BorderThickness" Value="2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CSegBar" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource InsetBg}" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="1" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="10,0,0,0" />
+        </Style>
+        <Style x:Key="CSlider" TargetType="Slider" BasedOn="{StaticResource SettingsSlider}">
+            <Setter Property="Width" Value="140" />
+        </Style>
+        <Style x:Key="CRowButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="{DynamicResource Fg}" />
+            <Setter Property="Background" Value="{DynamicResource CardBg}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="{TemplateBinding Background}" Padding="12,7" Margin="0,0,0,1" MinHeight="40" BorderThickness="2" BorderBrush="Transparent">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource RowHover}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="B" Property="Opacity" Value="0.8" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- Pro theme preview tiles -->
+        <Style x:Key="ThemeTile" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="{DynamicResource RowHover}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBg}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Padding" Value="6" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" CornerRadius="9" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="B" Property="Opacity" Value="0.8" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Chevron" TargetType="Path" BasedOn="{StaticResource IconPath}">
+            <Setter Property="Width" Value="12" />
+            <Setter Property="Height" Value="12" />
+            <Setter Property="DockPanel.Dock" Value="Right" />
+            <Setter Property="Margin" Value="10,0,2,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Stroke" Value="{DynamicResource FgMuted}" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <DockPanel Margin="14,8,8,0">
+            <Button x:Name="BackButton" DockPanel.Dock="Left" Style="{StaticResource IconButton}" Margin="0,0,8,0" Width="32" Height="32"
+                    Background="Transparent" WindowChrome.IsHitTestVisibleInChrome="True"
+                    Visibility="Collapsed" AutomationProperties.Name="Back to settings" Click="Back_Click">
+                <Path x:Name="BackIcon" Style="{StaticResource IconPath}" Width="14" Height="14" />
+            </Button>
+            <Button x:Name="CloseButton" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="32" Height="32"
+                    Background="Transparent" WindowChrome.IsHitTestVisibleInChrome="True"
+                    AutomationProperties.Name="Close settings" ToolTip="Close" Click="Close_Click">
+                <Path x:Name="CloseIcon" Style="{StaticResource IconPath}" Width="12" Height="12" />
+            </Button>
+            <TextBlock x:Name="Heading" Text="Settings" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource Fg}" VerticalAlignment="Center" Margin="4,0,0,0" />
+        </DockPanel>
+
+        <ScrollViewer x:Name="Scroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="14,0,14,14">
+
+                <!-- Test mode banners (hidden test menu). Exit leaves that mode. -->
+                <Border x:Name="TestFreshBanner" Style="{StaticResource CRow}" Background="{DynamicResource AccentSoft}" CornerRadius="8" Margin="0,6,0,0" Visibility="Collapsed">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource PlainButton}" Content="Exit" FontSize="12.5" Padding="11,5"
+                                Click="ExitFresh_Click" AutomationProperties.Name="Exit test mode (fresh install)" />
+                        <TextBlock Style="{StaticResource CLabel}" Foreground="{DynamicResource Accent}" Text="Test mode: fresh install" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+                <Border x:Name="TestFreeBanner" Style="{StaticResource CRow}" Background="{DynamicResource AccentSoft}" CornerRadius="8" Margin="0,6,0,0" Visibility="Collapsed">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource PlainButton}" Content="Exit" FontSize="12.5" Padding="11,5"
+                                Click="ExitFree_Click" AutomationProperties.Name="Exit test mode (simulated free version)" />
+                        <TextBlock Style="{StaticResource CLabel}" Foreground="{DynamicResource Accent}" Text="Simulating free version" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+
+                <!-- ================= MAIN ================= -->
+                <StackPanel x:Name="MainPage">
+
+                    <!-- Store rating banner: click to rate; X hides it for this session, a second X hides it for good -->
+                    <Border x:Name="RateBanner" Style="{StaticResource CGroup}" Margin="0,6,0,0">
+                        <Grid Margin="0,0,0,-1">
+                            <Button Style="{StaticResource CRowButton}" Click="RateBanner_Click"
+                                    AutomationProperties.Name="Rate Sofa Keyboard on the Microsoft Store">
+                                <DockPanel Margin="0,0,30,0">
+                                    <Path x:Name="StarIcon" Style="{StaticResource IconPath}" Stroke="{DynamicResource Accent}"
+                                          Width="17" Height="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CLabel}" Foreground="{DynamicResource Accent}" Text="Rate Sofa Keyboard (this really helps)" />
+                                        <TextBlock Style="{StaticResource CNote}" Text="Feedback is welcomed and will be considered for future updates." />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                            <Button Style="{StaticResource IconButton}" Width="26" Height="26" Background="Transparent"
+                                    HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"
+                                    Click="BannerClose_Click" ToolTip="Dismiss" AutomationProperties.Name="Dismiss rating banner">
+                                <Path x:Name="BannerCloseIcon" Style="{StaticResource IconPath}" Width="10" Height="10" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource CHeader}" Text="APPEARANCE" />
+                    <Border Style="{StaticResource CGroup}">
+                        <StackPanel Margin="0,0,0,-1">
+                            <!-- Theme picker: the active family's three tiles. Tiles are built in code. -->
+                            <Border Style="{StaticResource CRow}" Padding="12,10,12,10">
+                                <StackPanel>
+                                    <UniformGrid x:Name="TopTiles" Columns="2" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- The other families, collapsed by default -->
+                            <!-- When open, the header and list are shaded together so the themes stand apart from the rows around them -->
+                            <Button x:Name="MoreButton" Style="{StaticResource CRowButton}" Click="MoreThemes_Click" AutomationProperties.Name="More themes">
+                                <DockPanel>
+                                    <Path x:Name="ProChevron" Style="{StaticResource Chevron}" />
+                                    <TextBlock x:Name="MoreSummary" DockPanel.Dock="Right" Style="{StaticResource CNote}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    <TextBlock x:Name="MoreLabel" Style="{StaticResource CLabel}" Text="Pro themes" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Button>
+                            <Border x:Name="ProPanel" Style="{StaticResource CRow}" Background="{DynamicResource AccentSoft}" Visibility="Collapsed" Padding="12,2,12,12">
+                                <StackPanel>
+                                    <StackPanel x:Name="MoreFamilies" />
+                                    <Border x:Name="PreviewNote" CornerRadius="8" Background="{DynamicResource AccentSoft}" Padding="10,6" Margin="0,10,0,0" Visibility="Collapsed">
+                                        <TextBlock FontSize="11.5" Foreground="{DynamicResource Fg}" TextWrapping="Wrap" Text="Previewing. Goes back when you close settings." />
+                                    </Border>
+                                    <Button x:Name="UpgradeButton" Style="{StaticResource PlainButton}" Margin="0,10,0,0" HorizontalAlignment="Stretch"
+                                            Background="{DynamicResource Accent}" Foreground="{DynamicResource OnAccent}" Content="Upgrade to Pro"
+                                            Click="Upgrade_Click" AutomationProperties.Name="Upgrade to Pro" />
+                                    <TextBlock x:Name="ProNote" Style="{StaticResource CNote}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,5,0,0"
+                                               Text="One-off payment. Supports the developer." />
+                                    <!-- Pro owners: a thank-you at the bottom of the themes list, so it isn't always on show -->
+                                    <TextBlock x:Name="ThanksNote" Style="{StaticResource CNote}" HorizontalAlignment="Center" Margin="0,10,0,0"
+                                               Text="Thanks for supporting Sofa Keyboard." Visibility="Collapsed" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Auto: follow Windows light and dark mode for the theme in use (sits under the themes list) -->
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <ToggleButton x:Name="AutoThemeSwitch" DockPanel.Dock="Right" Style="{StaticResource CSwitch}" AutomationProperties.Name="Match Windows light and dark"
+                                                  Checked="AutoThemeSwitch_Changed" Unchecked="AutoThemeSwitch_Changed" />
+                                    <TextBlock Style="{StaticResource CLabel}" Text="Match Windows light and dark" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource CHeader}" Text="BEHAVIOUR" />
+                    <Border Style="{StaticResource CGroup}">
+                        <StackPanel Margin="0,0,0,-1">
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding KeepOnTop}" AutomationProperties.Name="Keep on top" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Keep on top" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding AutoOpen}" AutomationProperties.Name="Auto-open" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Auto-open" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding ShowBubble}" AutomationProperties.Name="Show bubble when hidden" />
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource CLabel}" Text="Show bubble when hidden" VerticalAlignment="Center" />
+                                            <Path x:Name="BubbleRowIcon" Style="{StaticResource IconPath}" Width="15" Height="15" Margin="7,0,0,0" Stroke="{DynamicResource Accent}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <TextBlock Style="{StaticResource CNote}" Text="Icon you can drag anywhere to open the keyboard." />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource CHeader}" Text="HOTKEYS" />
+                    <!-- Highlighted so people find hotkeys: accent outline and a tinted first row with an icon -->
+                    <Border Style="{StaticResource CGroup}" BorderBrush="{DynamicResource Accent}" BorderThickness="1.5">
+                        <StackPanel Margin="0,0,0,-1">
+                            <Border Style="{StaticResource CRow}" Background="{DynamicResource AccentSoft}">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding HotkeysEnabled}" AutomationProperties.Name="Hotkeys" />
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Path x:Name="HotkeysIcon" Style="{StaticResource IconPath}" Width="16" Height="16" Margin="0,0,9,0" Stroke="{DynamicResource Accent}" VerticalAlignment="Center" />
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Hotkeys" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Button Style="{StaticResource CRowButton}" Click="HotkeySetup_Click" AutomationProperties.Name="Hotkey setup">
+                                <DockPanel>
+                                    <Path Style="{StaticResource Chevron}" Data="M9 6 l6 6 l-6 6" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Hotkey setup" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource CHeader}" Text="KEYBOARD" />
+                    <Border Style="{StaticResource CGroup}">
+                        <StackPanel Margin="0,0,0,-1">
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding ShowNumpad}" AutomationProperties.Name="Show number pad" />
+                                    <TextBlock Style="{StaticResource CLabel}" Text="Show number pad" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding Autocorrect}" AutomationProperties.Name="Suggest next words" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Suggest next words" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <!-- Only shown while suggestions are on -->
+                            <Border Style="{StaticResource CRow}" Visibility="{Binding Autocorrect, Converter={StaticResource BoolVis}}">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding FixSpelling}" AutomationProperties.Name="Fix spelling when I press Space" />
+                                    <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Fix spelling when I press Space" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <!-- Accented letters: hold a letter for its accents -->
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding AccentsEnabled}" AutomationProperties.Name="Accented letters" />
+                                    <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource CLabel}" Text="Accented letters" />
+                                            <TextBlock Text="é ñ ü ç" FontSize="13" Margin="8,0,0,0" Foreground="{DynamicResource FgMuted}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <TextBlock Style="{StaticResource CNote}" Text="Hold a letter to pick an accent."
+                                                   Visibility="{Binding AccentsEnabled, Converter={StaticResource BoolVis}}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <!-- Accent sets: drops down in place, like the themes list -->
+                            <Button x:Name="AccentSetsButton" Style="{StaticResource CRowButton}" Click="AccentSets_Click" AutomationProperties.Name="Accent sets"
+                                    Visibility="{Binding AccentsEnabled, Converter={StaticResource BoolVis}}">
+                                <DockPanel>
+                                    <Path x:Name="AccentSetsChevron" Style="{StaticResource Chevron}" />
+                                    <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                        <Run Text="Accent sets: " FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Fg}" />
+                                        <Run x:Name="AccentSetsNames" FontSize="13" Foreground="{DynamicResource FgMuted}" />
+                                    </TextBlock>
+                                </DockPanel>
+                            </Button>
+                            <Border x:Name="AccentSetsPanel" Style="{StaticResource CRow}" Background="{DynamicResource AccentSoft}" Visibility="Collapsed" Padding="12,2,12,8">
+                                <StackPanel>
+                                    <StackPanel x:Name="AccentSetsList" />
+                                    <Button x:Name="AccentSetsShowAll" Cursor="Hand" HorizontalAlignment="Left" Margin="2,6,0,0" Click="AccentSetsShowAll_Click" AutomationProperties.Name="Show all accent sets">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <TextBlock x:Name="T" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" Text="Show all" Background="Transparent" />
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="T" Property="TextDecorations" Value="Underline" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding ShowEmojiButton}" AutomationProperties.Name="Show emoji button" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Show emoji button" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding ShowBubbleButton}" AutomationProperties.Name="Show bubble button" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Show bubble button" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding ShowVoiceButton}" AutomationProperties.Name="Show voice typing button" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Show voice typing button" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource CHeader}" Text="SIZE" />
+                    <Border Style="{StaticResource CGroup}">
+                        <StackPanel Margin="0,0,0,-1">
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <Slider DockPanel.Dock="Right" Style="{StaticResource CSlider}" Margin="10,0,0,0" Minimum="0.7" Maximum="1.3" SmallChange="0.05" LargeChange="0.1" Value="{Binding TextScale}" AutomationProperties.Name="Text size" />
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Text size" />
+                                        <TextBlock Style="{StaticResource CNote}" Text="Bigger or smaller letters on the keys." />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource CHeader}" Text="MORE" />
+                    <Border Style="{StaticResource CGroup}">
+                        <StackPanel Margin="0,0,0,-1">
+                            <Button Style="{StaticResource CRowButton}" Click="Advanced_Click" AutomationProperties.Name="Advanced settings">
+                                <DockPanel>
+                                    <Path Style="{StaticResource Chevron}" Data="M9 6 l6 6 l-6 6" />
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Advanced settings" />
+                                        <TextBlock Style="{StaticResource CNote}" Text="Layout, extra keys, sound, startup and reset." />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ================= ADVANCED ================= -->
+                <StackPanel x:Name="AdvancedPage" Visibility="Collapsed">
+
+                    <TextBlock Style="{StaticResource CHeader}" Text="LAYOUT" Margin="4,6,0,5" />
+                    <Border Style="{StaticResource CGroup}">
+                        <StackPanel Margin="0,0,0,-1">
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Right" Style="{StaticResource CSegBar}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton Style="{StaticResource CSeg}" GroupName="Layout" Content="UK" IsChecked="{Binding Layout, Converter={StaticResource EnumBool}, ConverterParameter=UK}" />
+                                            <RadioButton Style="{StaticResource CSeg}" GroupName="Layout" Content="US" IsChecked="{Binding Layout, Converter={StaticResource EnumBool}, ConverterParameter=US}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <TextBlock Style="{StaticResource CLabel}" Text="Keyboard layout" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource CHeader}" Text="TRANSPARENCY" />
+                    <Border Style="{StaticResource CGroup}">
+                        <StackPanel Margin="0,0,0,-1">
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <ToggleButton x:Name="TransparencySwitch" DockPanel.Dock="Right" Style="{StaticResource CSwitch}" AutomationProperties.Name="Transparency"
+                                                  Checked="TransparencySwitch_Changed" Unchecked="TransparencySwitch_Changed" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Transparency" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <StackPanel x:Name="TransparencyPanel" Visibility="Collapsed">
+                                <Border Style="{StaticResource CRow}">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource ValueText}" FontSize="12" Text="{Binding Transparency, Converter={StaticResource Percent}}" />
+                                        <Slider DockPanel.Dock="Right" Style="{StaticResource CSlider}" Margin="10,0,0,0" Minimum="0" Maximum="0.3" SmallChange="0.02" LargeChange="0.05" Value="{Binding Transparency}" AutomationProperties.Name="How see-through" />
+                                        <TextBlock Style="{StaticResource CLabel}" Text="How see-through" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                </Border>
+                                <Border Style="{StaticResource CRow}">
+                                    <DockPanel>
+                                        <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding FadeWhenIdle}" AutomationProperties.Name="Only when not in use" />
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource CLabel}" Text="Only when not in use" />
+                                            <TextBlock Style="{StaticResource CNote}" Text="Solid while your mouse is on the keyboard, see-through when it leaves." />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource CHeader}" Text="EXTRA KEYS" />
+                    <Border Style="{StaticResource CGroup}">
+                        <UniformGrid Columns="2" Margin="0,0,0,-1">
+                            <Border Style="{StaticResource CRow}" Margin="0,0,1,1">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding ShowCtrl}" AutomationProperties.Name="Ctrl key" />
+                                    <TextBlock Style="{StaticResource CLabel}" Text="Ctrl" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource CRow}" Margin="0,0,0,1">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding ShowAlt}" AutomationProperties.Name="Alt key" />
+                                    <TextBlock Style="{StaticResource CLabel}" Text="Alt" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource CRow}" Margin="0,0,1,1">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding ShowWin}" AutomationProperties.Name="Windows key" />
+                                    <TextBlock Style="{StaticResource CLabel}" Text="Windows key" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource CRow}" Margin="0,0,0,1">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding ShowDelete}" AutomationProperties.Name="Delete key" />
+                                    <TextBlock Style="{StaticResource CLabel}" Text="Delete" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource CRow}" Margin="0,0,1,1">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding ShowBackslash}" AutomationProperties.Name="Backslash key" />
+                                    <TextBlock Style="{StaticResource CLabel}" Text="\ |" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource CRow}" Margin="0,0,0,1">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding ShowBacktick}" AutomationProperties.Name="Backtick key" />
+                                    <TextBlock x:Name="BacktickLabel" Style="{StaticResource CLabel}" Text="` ¬" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource CRow}" Margin="0,0,1,1">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding ShowAccentKey}" AutomationProperties.Name="Accent key" />
+                                    <TextBlock Style="{StaticResource CLabel}" Text="Accent Key" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+                        </UniformGrid>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource CHeader}" Text="SOUND" />
+                    <Border Style="{StaticResource CGroup}">
+                        <StackPanel Margin="0,0,0,-1">
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding ClickSound}" AutomationProperties.Name="Key click sound" />
+                                    <TextBlock Style="{StaticResource CLabel}" Text="Key click sound" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource ValueText}" FontSize="12" Text="{Binding Volume, Converter={StaticResource Percent}}" />
+                                    <Slider DockPanel.Dock="Right" Style="{StaticResource CSlider}" Margin="10,0,0,0" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1" Value="{Binding Volume}" AutomationProperties.Name="Volume" />
+                                    <TextBlock Style="{StaticResource CLabel}" Text="Volume" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource CHeader}" Text="STARTUP" />
+                    <Border Style="{StaticResource CGroup}">
+                        <StackPanel Margin="0,0,0,-1">
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding StartWithWindows}" AutomationProperties.Name="Start with Windows" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Start with Windows" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding StartAsBubble}" AutomationProperties.Name="Start as bubble" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Start as bubble" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource CHeader}" Text="TYPING" />
+                    <Border Style="{StaticResource CGroup}">
+                        <StackPanel Margin="0,0,0,-1">
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding SmartArrows}" AutomationProperties.Name="Smart arrow keys" />
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Smart arrow keys" />
+                                        <TextBlock Style="{StaticResource CNote}" Text="Double-click an arrow to jump a whole word. Turn off if the cursor jumps unexpectedly." />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding RepeatKeys}" AutomationProperties.Name="Repeat keys when held" />
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Repeat keys when held" />
+                                        <TextBlock Style="{StaticResource CNote}" Text="Hold a key to type it again and again." />
+                                        <TextBlock Style="{StaticResource CNote}" Text="Letters don't repeat while accented letters are on."
+                                                   Visibility="{Binding AccentsEnabled, Converter={StaticResource BoolVis}}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding HoldBackspaceClears}" AutomationProperties.Name="Hold Backspace to clear the line" />
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Hold Backspace to clear the line" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource CSwitch}" IsChecked="{Binding HideAfterEnter}" AutomationProperties.Name="Hide after Enter" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Hide after Enter" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource CHeader}" Text="RESET" />
+                    <Border Style="{StaticResource CGroup}">
+                        <StackPanel Margin="0,0,0,-1">
+                            <Border Style="{StaticResource CRow}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource PlainButton}" Content="Reset" FontSize="12.5" Padding="11,5"
+                                            Background="Transparent" BorderThickness="2" BorderBrush="{DynamicResource Danger}" Foreground="{DynamicResource Danger}"
+                                            Click="Reset_Click" AutomationProperties.Name="Reset to defaults" />
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Reset to defaults" />
+                                        <TextBlock Style="{StaticResource CNote}" Text="Puts every setting back to how it was when you installed the app." />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Credits for the word pack (full notices in NOTICE.txt in the app folder) -->
+                    <!-- Feedback: one row; the box inside picks Problem, Feature idea or Feedback -->
+                    <TextBlock Style="{StaticResource CHeader}" Text="FEEDBACK" />
+                    <Border Style="{StaticResource CGroup}">
+                        <StackPanel Margin="0,0,0,-1">
+                            <Button Style="{StaticResource CRowButton}" Click="SendFeedback_Click" AutomationProperties.Name="Send feedback">
+                                <DockPanel>
+                                    <Path Style="{StaticResource Chevron}" Data="M9 6 l6 6 l-6 6" />
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CLabel}" Text="Send feedback" />
+                                        <TextBlock Style="{StaticResource CNote}" Text="Report a problem, suggest a feature or tell us what you think." />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Credits, folded away behind one click -->
+                    <Border Style="{StaticResource CGroup}" Margin="0,16,0,0">
+                        <StackPanel Margin="0,0,0,-1">
+                            <Button Style="{StaticResource CRowButton}" Click="Credits_Click" AutomationProperties.Name="Credits">
+                                <DockPanel>
+                                    <Path x:Name="CreditsChevron" Style="{StaticResource Chevron}" />
+                                    <TextBlock Style="{StaticResource CLabel}" Text="Credits" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Button>
+                            <Border x:Name="CreditsPanel" Style="{StaticResource CRow}" Visibility="Collapsed">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource CLabel}" Text="Word suggestions" />
+                                    <!-- Each source with a link. Full notices in NOTICE.txt. -->
+                                    <TextBlock Style="{StaticResource CNote}" TextWrapping="Wrap" Hyperlink.RequestNavigate="CreditLink_RequestNavigate">
+                                        Word frequencies from the
+                                        <Hyperlink NavigateUri="https://books.google.com/ngrams" Foreground="{DynamicResource Accent}">Google Books Ngram</Hyperlink>
+                                        dataset (CC BY 3.0).
+                                        <LineBreak />
+                                        Next words from the
+                                        <Hyperlink NavigateUri="https://tatoeba.org" Foreground="{DynamicResource Accent}">Tatoeba</Hyperlink>
+                                        corpus (CC BY 2.0 FR) and the
+                                        <Hyperlink NavigateUri="https://wortschatz.uni-leipzig.de" Foreground="{DynamicResource Accent}">Leipzig Corpora Collection</Hyperlink>
+                                        (CC BY).
+                                        <LineBreak />
+                                        Word list filtered with
+                                        <Hyperlink NavigateUri="https://wordlist.aspell.net" Foreground="{DynamicResource Accent}">SCOWL</Hyperlink>
+                                        by Kevin Atkinson, copyright 2000-2026.
+                                        <LineBreak />
+                                        Full notices are in NOTICE.txt in the app folder.
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- About: version and a rating link -->
+                    <StackPanel HorizontalAlignment="Center" Margin="0,16,0,0">
+                        <TextBlock x:Name="VersionText" FontSize="12" Foreground="{DynamicResource FgMuted}" HorizontalAlignment="Center"
+                                   Background="Transparent" MouseLeftButtonUp="VersionText_Click" />
+                        <Button Cursor="Hand" Margin="0,4,0,0" HorizontalAlignment="Center" Click="RateLink_Click"
+                                AutomationProperties.Name="Rate Sofa Keyboard on the Microsoft Store">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <StackPanel Orientation="Horizontal" Background="Transparent">
+                                        <Path x:Name="RateLinkStar" Data="M12 3 L14.8 9 L21 9.5 L16.3 13.6 L17.8 20 L12 16.6 L6.2 20 L7.7 13.6 L3 9.5 L9.2 9 Z"
+                                              Width="12" Height="12" Stretch="Uniform" Stroke="{DynamicResource Accent}" StrokeThickness="2" StrokeLineJoin="Round" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="T" Margin="5,0,0,0" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" Text="Rate Sofa Keyboard on the Microsoft Store" />
+                                    </StackPanel>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="T" Property="TextDecorations" Value="Underline" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

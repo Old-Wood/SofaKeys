@@ -1,0 +1,37 @@
+﻿# Build output
+bin/
+obj/
+publish/
+Releases/
+[Dd]ebug/
+[Rr]elease/
+x64/
+ARM64/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.assets.cache
+*.binlog
+
+# MSIX packaging output
+AppPackages/
+BundleArtifacts/
+*.appx
+*.msix
+*.msixbundle
+*.appxupload
+*.msixupload
+
+# Signing keys: never commit
+*.pfx
+*.snk
+
+# NuGet
+*.nupkg
+packages/
+
+# OS
+Thumbs.db
+Desktop.ini

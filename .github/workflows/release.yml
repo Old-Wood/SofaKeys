@@ -1,0 +1,72 @@
+# Builds Sofa Keyboard for x64 and ARM64, packages it with Velopack, and publishes a GitHub Release.
+# To release: set <Version> in SofaKeys/SofaKeys.csproj, commit, then push a matching tag, e.g.
+#   git tag v1.3.1
+#   git push origin v1.3.1
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write   # lets GITHUB_TOKEN create the release and upload files
+
+env:
+  PACK_ID: SofaKeyboard          # never change this after the first release: installs are tied to it
+  VPK_VERSION: 1.2.161           # keep in step with the Velopack package in SofaKeys.csproj
+  PROJECT: SofaKeys/SofaKeys.csproj
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Read version from tag
+        id: ver
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart('v')
+          [xml]$proj = Get-Content $env:PROJECT
+          $projVersion = ($proj.Project.PropertyGroup.Version | Where-Object { $_ }) | Select-Object -First 1
+          if ($projVersion -ne $v) { Write-Error "Tag is v$v but SofaKeys.csproj says $projVersion. Make them match."; exit 1 }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Install vpk
+        run: dotnet tool install -g vpk --version ${{ env.VPK_VERSION }}
+
+      - name: Build and pack
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = "${{ steps.ver.outputs.version }}"
+          foreach ($rid in 'win-x64', 'win-arm64') {
+            $platform = if ($rid -eq 'win-x64') { 'x64' } else { 'ARM64' }
+            dotnet publish $env:PROJECT -c Release -r $rid -p:Platform=$platform --self-contained true -o "publish/$rid"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+            # Fetch the previous release so vpk can make a small delta update. Fails harmlessly on the first release.
+            vpk download github --repoUrl "https://github.com/${{ github.repository }}" --channel $rid --token $env:GH_TOKEN -o Releases
+            $global:LASTEXITCODE = 0
+
+            vpk pack -u $env:PACK_ID -v $version -r $rid --channel $rid -p "publish/$rid" -e SofaKeys.exe `
+              --packTitle "Sofa Keyboard" --packAuthors "J_Studio" -i SofaKeys/Assets/SofaKeys.ico -o Releases
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = "${{ steps.ver.outputs.version }}"
+          foreach ($rid in 'win-x64', 'win-arm64') {
+            vpk upload github --repoUrl "https://github.com/${{ github.repository }}" --channel $rid --token $env:GH_TOKEN `
+              -o Releases --publish --merge --releaseName "Sofa Keyboard $version" --tag "${{ github.ref_name }}"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }

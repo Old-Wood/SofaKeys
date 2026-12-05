@@ -1,0 +1,31 @@
+Sofa Keyboard word data
+
+Word frequencies are derived from the Google Books Ngram Viewer dataset (version 20200217),
+https://books.google.com/ngrams, licensed under Creative Commons Attribution 3.0 Unported
+(https://creativecommons.org/licenses/by/3.0/). Counts were filtered, combined and reduced by J_Studio.
+
+Next-word data (word pairs and triples) is derived from:
+- The Tatoeba corpus (https://tatoeba.org), English sentences, licensed under Creative Commons
+  Attribution 2.0 France (https://creativecommons.org/licenses/by/2.0/fr/). Sentences by Tatoeba contributors.
+- The Leipzig Corpora Collection (https://wortschatz.uni-leipzig.de), licensed under Creative Commons
+  Attribution (https://creativecommons.org/licenses/by/4.0/): eng_news_2025_1M (English newspaper corpus, 2025),
+  eng-com_web-public_2018_1M and eng-uk_web-public_2018_1M (English web corpora, 2018).
+  D. Goldhahn, T. Eckart, U. Quasthoff (2012): Building Large Monolingual Dictionaries at the Leipzig
+  Corpora Collection: From 100 to 200 Languages. LREC 2012.
+Only counts of word sequences are included, not the sentences. Counts were filtered and reduced by J_Studio.
+
+The word list is filtered using SCOWL / the English Speller Database (ESDB) by Kevin Atkinson,
+https://wordlist.aspell.net. Its copyright and licence notice:
+
+Copyright 2000-2026 by Kevin Atkinson
+
+Permission to use, copy, modify, distribute, and sell any part of the English
+Speller Database (ESDB, previously known as SCOWLv2), or word lists
+created from it, is hereby granted without fee, provided that the above
+copyright notice appears in all copies and that both the above copyright
+notice and this notice appear in supporting documentation.  Kevin Atkinson
+makes no representations about the suitability of this database for any
+purpose.  It is provided "as is" without express or implied warranty.
+
+Swipe typing was tuned and tested using the FUTO swipe dataset (MIT licence),
+https://huggingface.co/datasets/futo-org/swipe.futo.org. No FUTO data is included.
