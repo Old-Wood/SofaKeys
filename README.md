@@ -2,6 +2,19 @@
 
 A big, simple on-screen keyboard for using a Windows PC on a TV with a mouse. Published by J_Studio.
 
+![Sofa Keyboard in three themes](docs/screenshot.png)
+
+## Download
+
+Get the latest version from [Releases](https://github.com/Old-Wood/SofaKeys/releases/latest).
+
+| Your PC | Installer (updates itself) | Portable (no install) |
+| --- | --- | --- |
+| Most PCs (Intel or AMD) | `SofaKeyboard-win-x64-Setup.exe` | `SofaKeyboard-win-x64-Portable.zip` |
+| ARM PCs (Snapdragon, Surface Pro X) | `SofaKeyboard-win-arm64-Setup.exe` | `SofaKeyboard-win-arm64-Portable.zip` |
+
+Not sure? Pick x64. To check: Settings > System > About > System type.
+
 WPF, .NET 8, packaged as MSIX for the Microsoft Store. Same stack as Jake's Shed.
 
 ## Open and run

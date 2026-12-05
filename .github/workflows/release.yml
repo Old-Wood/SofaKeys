@@ -1,4 +1,4 @@
-﻿# Builds Sofa Keyboard for x64 and ARM64, packages it with Velopack, and publishes a GitHub Release.
+# Builds Sofa Keyboard for x64 and ARM64, packages it with Velopack, and publishes a GitHub Release.
 # To release: set <Version> in SofaKeys/SofaKeys.csproj, commit, then push a matching tag, e.g.
 #   git tag v1.3.1
 #   git push origin v1.3.1
@@ -70,3 +70,9 @@ jobs:
               -o Releases --publish --merge --releaseName "Sofa Keyboard $version" --tag "${{ github.ref_name }}"
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
+
+      - name: Add download guide to the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit "${{ github.ref_name }}" --notes-file .github/release-notes.md
